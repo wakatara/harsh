@@ -58,9 +58,7 @@ homebrew_casks:
     repository:
       owner: wakatara
       name: homebrew-tap
-      git:
-        url: git@github.com:wakatara/homebrew-tap.git
-        private_key: "{{ .Env.HOMEBREW_TAP_SSH_KEY }}"
+      token: "{{ .Env.HOMEBREW_TAP_GITHUB_TOKEN }}"
     commit_author:
       name: goreleaserbot
       email: bot@goreleaser.com
