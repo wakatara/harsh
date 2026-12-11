@@ -1,11 +1,17 @@
+# yaml-language-server: $schema=https://goreleaser.com/static/schema.json
+version: 2
+
 before:
   hooks:
     - go mod tidy
 builds:
   - env:
       - CGO_ENABLED=0
+    flags:
+      - -trimpath
     ldflags:
       - -s -w -X github.com/wakatara/harsh/cmd.version={{.Version}}
+    mod_timestamp: "{{ .CommitTimestamp }}"
     goos:
       - linux
       - darwin
@@ -13,42 +19,60 @@ builds:
       - openbsd
       - windows
     goarch:
-      - 386
+      - "386"
       - amd64
       - arm64
       - arm
     goarm:
-      - 6
+      - "6"
     ignore:
       - goos: windows
         goarch: arm
 archives:
-  - name_template: >-
+  - formats: [tar.gz]
+    format_overrides:
+      - goos: windows
+        formats: [zip]
+    name_template: >-
       {{ .ProjectName }}_
       {{- title .Os }}_
       {{- if eq .Arch "amd64" }}x86_64
       {{- else if eq .Arch "386" }}i386
       {{- else }}{{ .Arch }}{{ end }}
+      {{- if .Arm }}v{{ .Arm }}{{ end }}
 checksum:
   name_template: "checksums.txt"
 snapshot:
-  name_template: "{{ .Tag }}-next"
+  version_template: "{{ incpatch .Version }}-next"
 changelog:
   sort: asc
+  use: github
   filters:
     exclude:
       - "^docs:"
       - "^test:"
-brews:
+release:
+  prerelease: auto
+homebrew_casks:
   - name: harsh
     repository:
       owner: wakatara
       name: homebrew-tap
+      git:
+        url: git@github.com:wakatara/homebrew-tap.git
+        private_key: "{{ .Env.HOMEBREW_TAP_SSH_KEY }}"
+    commit_author:
+      name: goreleaserbot
+      email: bot@goreleaser.com
     description: habit tracking for geeks. A minimalist CLI for examining your habits.
     homepage: https://github.com/wakatara/harsh
     license: MIT
-    test: |
-      system "#{bin}/harsh --version"
+    hooks:
+      post:
+        install_steps: |
+          on_macos do
+            run "/usr/bin/xattr", args: ["-dr", "com.apple.quarantine", "{{ .StagedPath }}/harsh"]
+          end
 snapcrafts:
   - name_template: "{{ .ProjectName }}_{{ .Arch }}"
     summary: habit tracking for geeks. A minimalist CLI for examining your habits.
@@ -82,8 +106,6 @@ nfpms:
       - apk # Alpine Linux
       - archlinux # Arch Linux (binary package)
     bindir: /usr/bin
-    dependencies:
-      # No external runtime dependencies for Go binaries
     section: utils
     priority: optional
     deb:

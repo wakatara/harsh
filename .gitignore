@@ -1,7 +1,7 @@
 .DS_Store
 
 # Executable if built in app root
-harsh
+/harsh
 log
 habits
 cspell.json
@@ -28,3 +28,6 @@ CLAUDE.md
 ### Go Patch ###
 /vendor/
 /Godeps/
+
+# GoReleaser output
+dist/
