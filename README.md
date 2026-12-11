@@ -1,5 +1,10 @@
 # Harsh Taskmaster
 
+[!WARNING]
+In `v0.14.7` we moved to using brew casks. If that breaks your `brew upgrade`
+simply `brew uninstall harsh` and reinstall via `brew install harsh` and it
+should get you to the latest version.
+
 A minimalist, command-line tool for tracking, understanding, and forging habits.
 Simple text files, informative graphs, zero friction. Habit tracking for geeks.
 
